@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>A little question for you 💌</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: 'Fredoka', sans-serif; color: #6b2d3c;
+    background: linear-gradient(160deg, #ffe4ec 0%, #ffd3e0 45%, #ffe9d6 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* floating hearts in the background */
+  .bg { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .bg span { position: absolute; bottom: -40px; animation: rise linear infinite; opacity: .55; }
+  @keyframes rise { to { transform: translateY(-115vh) rotate(25deg); } }
+
+  .screen { display: none; position: relative; z-index: 1; width: 100%; max-width: 420px; padding: 20px; text-align: center; }
+  .screen.active { display: block; animation: pop .55s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes pop { from { opacity: 0; transform: scale(.85) translateY(20px); } to { opacity: 1; transform: none; } }
+
+  .card { background: rgba(255,255,255,.85); border-radius: 28px; padding: 26px 20px 24px; box-shadow: 0 14px 40px rgba(214, 90, 120, .25); }
+  h1 { font-family: 'Pacifico', cursive; font-weight: 400; font-size: 1.9rem; color: #e0466f; line-height: 1.35; margin: 6px 0 8px; }
+  h2 { font-family: 'Pacifico', cursive; font-weight: 400; font-size: 1.55rem; color: #e0466f; margin-bottom: 14px; }
+  p { font-size: 1.05rem; line-height: 1.5; }
+  .small { font-size: .9rem; opacity: .75; margin-top: 10px; }
+
+  /* animated bears */
+  .bear { width: 170px; height: 170px; margin: 0 auto; }
+  .bear svg { width: 100%; height: 100%; overflow: visible; }
+  .bear.bob svg { animation: bob 2.4s ease-in-out infinite; }
+  .bear.sad svg { animation: shake .5s; }
+  .bear.jump svg { animation: jump .7s ease-in-out infinite; }
+  .bear.jump.late svg { animation-delay: .35s; }
+  @keyframes bob { 50% { transform: translateY(-8px) rotate(-2deg); } }
+  @keyframes shake { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+  @keyframes jump { 0%,100% { transform: translateY(0) scale(1,1); } 15% { transform: translateY(0) scale(1.06,.92); } 50% { transform: translateY(-22px) scale(.96,1.04); } }
+  .eyes { transform-origin: 100px 88px; animation: blink 4s infinite; }
+  @keyframes blink { 0%,93%,100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+  .held { transform-origin: 100px 152px; animation: beat 1.1s ease-in-out infinite; }
+  @keyframes beat { 0%,100% { transform: scale(1); } 15% { transform: scale(1.15); } 30% { transform: scale(1); } 45% { transform: scale(1.1); } }
+  .tear { animation: tear 1.4s ease-in infinite; }
+  @keyframes tear { from { transform: translateY(0); opacity: 1; } to { transform: translateY(22px); opacity: 0; } }
+  .duo { display: flex; justify-content: center; align-items: flex-end; gap: 0; position: relative; }
+  .duo .bear { width: 140px; height: 140px; margin: 0 -12px; }
+  .duo .mini-heart { position: absolute; top: -6px; left: 50%; font-size: 28px; animation: floatUp 1.8s ease-out infinite; }
+  .duo .mini-heart:nth-child(2) { animation-delay: .6s; margin-left: -20px; }
+  .duo .mini-heart:nth-child(3) { animation-delay: 1.2s; margin-left: 14px; }
+  @keyframes floatUp { from { transform: translate(-50%, 30px) scale(.5); opacity: 0; } 30% { opacity: 1; } to { transform: translate(-50%, -50px) scale(1.1); opacity: 0; } }
+
+  /* buttons */
+  button { font-family: inherit; font-weight: 600; font-size: 1.05rem; border: none; border-radius: 999px; padding: 13px 26px; cursor: pointer; transition: transform .25s, background .2s, opacity .2s; }
+  .primary { background: #ff5c8a; color: #fff; box-shadow: 0 6px 0 #d63d6a; margin-top: 18px; }
+  .primary:active { transform: translateY(3px); box-shadow: 0 3px 0 #d63d6a; }
+  .primary:disabled { opacity: .45; cursor: default; }
+  .answers { display: flex; gap: 14px; justify-content: center; align-items: center; margin-top: 20px; min-height: 70px; }
+  #yes { background: #ff5c8a; color: #fff; box-shadow: 0 6px 0 #d63d6a; }
+  #no { background: #fff; color: #b0566e; border: 2px solid #ffc2d1; z-index: 10; transition: left .3s, top .3s; white-space: nowrap; }
+
+  /* choices */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .choice { background: #fff; border: 2px solid #ffd0dc; border-radius: 18px; padding: 14px 8px; font-size: .95rem; font-weight: 500; color: #8a3a50; cursor: pointer; transition: transform .2s, border-color .2s, background .2s; }
+  .choice .emo { display: block; font-size: 2rem; margin-bottom: 4px; }
+  .choice.on { border-color: #ff5c8a; background: #fff0f4; transform: scale(1.04); box-shadow: 0 4px 14px rgba(255, 92, 138, .3); }
+  .times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .times .choice { padding: 10px 4px; font-size: .85rem; }
+  .times .choice .emo { font-size: 1.5rem; }
+  input[type=date] { font-family: inherit; font-size: 1.05rem; color: #8a3a50; width: 100%; padding: 12px 14px; border: 2px solid #ffd0dc; border-radius: 16px; background: #fff; outline: none; }
+  input[type=date]:focus { border-color: #ff5c8a; }
+  label { display: block; text-align: left; font-weight: 600; margin: 4px 4px 8px; font-size: .95rem; }
+
+  /* ticket */
+  .ticket { position: relative; background: #fff; border: 2px dashed #ff9fb8; border-radius: 20px; padding: 18px 18px 14px; margin: 14px 0 4px; text-align: left; }
+  .ticket::before, .ticket::after { content: ''; position: absolute; top: 50%; width: 22px; height: 22px; border-radius: 50%; background: #ffe0e9; transform: translateY(-50%); }
+  .ticket::before { left: -13px; } .ticket::after { right: -13px; }
+  .ticket .head { text-align: center; font-weight: 600; letter-spacing: 2px; font-size: .8rem; color: #ff5c8a; margin-bottom: 10px; }
+  .row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px dotted #ffd0dc; font-size: .98rem; }
+  .row:last-child { border: none; }
+  .row b { color: #e0466f; font-weight: 600; }
+
+  .burst { position: fixed; z-index: 20; pointer-events: none; font-size: 24px; animation: burst 1.6s ease-out forwards; }
+  @keyframes burst { to { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(.5); opacity: 0; } }
+  .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #6b2d3c; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: .95rem; z-index: 30; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="bg" id="bg"></div>
+
+<!-- 1. hello -->
+<section class="screen active" id="s1">
+  <div class="card">
+    <div class="bear bob" id="bear1"></div>
+    <h1 id="hello"></h1>
+    <p>I have something really important to ask you…</p>
+    <button class="primary" onclick="go('s2')">What is it? 👀</button>
+  </div>
+</section>
+
+<!-- 2. the question -->
+<section class="screen" id="s2">
+  <div class="card">
+    <div class="bear bob" id="bear2"></div>
+    <h1>Will you go on a date with me? 🥺</h1>
+    <p id="plea">&nbsp;</p>
+    <div class="answers">
+      <button id="yes">Yes 💖</button>
+      <button id="no">No 🙈</button>
+    </div>
+  </div>
+</section>
+
+<!-- 3. yay -->
+<section class="screen" id="s3">
+  <div class="card">
+    <div class="duo">
+      <span class="mini-heart">💗</span><span class="mini-heart">💕</span><span class="mini-heart">💖</span>
+      <div class="bear jump" id="bear3a"></div>
+      <div class="bear jump late" id="bear3b"></div>
+    </div>
+    <h1>Yaaay!! 💕</h1>
+    <p id="yayText"></p>
+    <button class="primary" onclick="go('s4')">Let's plan it ✨</button>
+  </div>
+</section>
+
+<!-- 4. what -->
+<section class="screen" id="s4">
+  <div class="card">
+    <h2>What should we do? 🤔</h2>
+    <div class="grid" id="activities"></div>
+    <button class="primary" id="next4" disabled onclick="go('s5')">Next 👉</button>
+  </div>
+</section>
+
+<!-- 5. when -->
+<section class="screen" id="s5">
+  <div class="card">
+    <h2>When are you free? 📅</h2>
+    <label for="day">Pick a day</label>
+    <input type="date" id="day">
+    <div class="times" id="times"></div>
+    <button class="primary" id="next5" disabled onclick="finish()">Lock it in 🔒</button>
+  </div>
+</section>
+
+<!-- 6. it's a date -->
+<section class="screen" id="s6">
+  <div class="card">
+    <div class="bear jump" id="bear6"></div>
+    <h1>It's a date! 🥰</h1>
+    <div class="ticket">
+      <div class="head">🎟️ ADMIT TWO 🎟️</div>
+      <div class="row"><span>Who</span><b id="tWho"></b></div>
+      <div class="row"><span>What</span><b id="tWhat"></b></div>
+      <div class="row"><span>When</span><b id="tWhen"></b></div>
+      <div class="row"><span>Time</span><b id="tTime"></b></div>
+    </div>
+    <button class="primary" id="send"></button>
+    <p class="small">or take a screenshot and send it to me 📸</p>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======================= PERSONALIZE HERE ======================= */
+const CONFIG = {
+  herName: "Vonna",
+  fromName: "Erwin",
+  activities: [
+    ["🍝", "Dinner date"],
+    ["🎬", "Movie night"],
+    ["☕", "Coffee & dessert"],
+    ["🌅", "Sunset walk"],
+    ["🎳", "Arcade & games"],
+    ["🍦", "You choose, I'll follow 😊"],
+  ],
+  times: [
+    ["🌞", "Lunch", "12:00 PM"],
+    ["☕", "Afternoon", "3:00 PM"],
+    ["🌙", "Dinner", "7:00 PM"],
+  ],
+  // Each time she taps "No", the button runs away and changes to the next line
+  noTexts: ["Are you sure? 🥺", "Really sure?", "Think again! 🙈", "Pretty please? 🥹",
+            "I'll buy you dessert 🍰", "You're breaking my heart 💔", "Last chance! 😭"],
+};
+/* ================================================================ */
+
+const $ = id => document.getElementById(id);
+const state = { what: null, time: null };
+
+// ---------- original animated bear (SVG) ----------
+function heartPath(cx, cy, s) {
+  return `M${cx} ${cy + s * .9} C${cx - s * 1.6} ${cy - s * .2} ${cx - s * .6} ${cy - s * 1.4} ${cx} ${cy - s * .4}
+          C${cx + s * .6} ${cy - s * 1.4} ${cx + s * 1.6} ${cy - s * .2} ${cx} ${cy + s * .9}Z`;
+}
+function bear(mood = 'happy', fur = '#c98b5a', muzzle = '#f5dcb8', inner = '#f2a7a0') {
+  const dark = '#3b2418';
+  const eyes = {
+    happy: `<g class="eyes"><circle cx="78" cy="88" r="7" fill="${dark}"/><circle cx="122" cy="88" r="7" fill="${dark}"/>
+            <circle cx="80.5" cy="85.5" r="2.3" fill="#fff"/><circle cx="124.5" cy="85.5" r="2.3" fill="#fff"/></g>`,
+    shy:   `<path d="M70 90 Q78 81 86 90" stroke="${dark}" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M114 90 Q122 81 130 90" stroke="${dark}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    sad:   `<path d="M67 78 L88 73" stroke="${dark}" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M112 73 L133 78" stroke="${dark}" stroke-width="3.5" stroke-linecap="round"/>
+            <g class="eyes"><circle cx="78" cy="90" r="8" fill="${dark}"/><circle cx="122" cy="90" r="8" fill="${dark}"/>
+            <circle cx="81" cy="87" r="3" fill="#fff"/><circle cx="125" cy="87" r="3" fill="#fff"/></g>
+            <path class="tear" d="M72 99 q-5 9 0 11 q5 -2 0 -11z" fill="#8fd0ff"/>`,
+    love:  `<path d="${heartPath(78, 88, 9)}" fill="#ff3d6e"/><path d="${heartPath(122, 88, 9)}" fill="#ff3d6e"/>`,
+  }[mood];
+  const mouth = {
+    happy: `<path d="M90 116 Q100 127 110 116" stroke="${dark}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
+    shy:   `<path d="M95 117 Q100 122 105 117" stroke="${dark}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    sad:   `<path d="M91 123 Q100 113 109 123" stroke="${dark}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
+    love:  `<path d="M88 114 Q100 134 112 114Z" fill="#7a2e35"/><path d="M94 124 Q100 131 106 124 Q100 120 94 124Z" fill="#ff8fa3"/>`,
+  }[mood];
+  const held = mood === 'sad' ? '#f7b3c4' : '#ff3d6e';
+  return `<svg viewBox="0 0 200 200">
+    <ellipse cx="100" cy="194" rx="50" ry="6" fill="rgba(160,60,90,.15)"/>
+    <ellipse cx="100" cy="160" rx="50" ry="36" fill="${fur}"/>
+    <circle cx="52" cy="50" r="23" fill="${fur}"/><circle cx="148" cy="50" r="23" fill="${fur}"/>
+    <circle cx="52" cy="50" r="12" fill="${inner}"/><circle cx="148" cy="50" r="12" fill="${inner}"/>
+    <ellipse cx="100" cy="95" rx="63" ry="56" fill="${fur}"/>
+    <ellipse cx="100" cy="113" rx="25" ry="18" fill="${muzzle}"/>
+    <ellipse cx="100" cy="105" rx="8" ry="5.5" fill="${dark}"/>
+    <ellipse cx="66" cy="110" rx="11" ry="7" fill="#ff8fa3" opacity="${mood === 'sad' ? .3 : .6}"/>
+    <ellipse cx="134" cy="110" rx="11" ry="7" fill="#ff8fa3" opacity="${mood === 'sad' ? .3 : .6}"/>
+    ${eyes}${mouth}
+    <path class="held" d="${heartPath(100, 152, 20)}" fill="${held}"/>
+    <ellipse cx="72" cy="152" rx="15" ry="12" fill="${fur}" stroke="rgba(0,0,0,.08)" stroke-width="2"/>
+    <ellipse cx="128" cy="152" rx="15" ry="12" fill="${fur}" stroke="rgba(0,0,0,.08)" stroke-width="2"/>
+  </svg>`;
+}
+const cream = m => bear(m, '#fff3e4', '#ffe2c6', '#ffc1cc');
+
+$('bear1').innerHTML = bear('happy');
+$('bear2').innerHTML = cream('shy');
+$('bear3a').innerHTML = bear('love');
+$('bear3b').innerHTML = cream('love');
+$('bear6').innerHTML = cream('love');
+$('hello').textContent = `Hi ${CONFIG.herName}! 🌸`;
+$('yayText').textContent = `You just made ${CONFIG.fromName} the happiest person ever!`;
+$('send').textContent = `Send my answer to ${CONFIG.fromName} 💌`;
+$('tWho').textContent = `${CONFIG.herName} & ${CONFIG.fromName}`;
+
+// ---------- background hearts ----------
+const icons = ['💗', '💕', '🌸', '💖', '✨', '💞'];
+for (let i = 0; i < 16; i++) {
+  const s = document.createElement('span');
+  s.textContent = icons[i % icons.length];
+  s.style.left = Math.random() * 100 + 'vw';
+  s.style.fontSize = 14 + Math.random() * 18 + 'px';
+  s.style.animationDuration = 9 + Math.random() * 9 + 's';
+  s.style.animationDelay = -Math.random() * 15 + 's';
+  $('bg').appendChild(s);
+}
+
+// ---------- helpers ----------
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+}
+function burst(x, y, n = 30) {
+  const set = ['💖', '💕', '🎉', '✨', '💗', '🌸', '🥰'];
+  for (let i = 0; i < n; i++) {
+    const b = document.createElement('div');
+    b.className = 'burst';
+    b.textContent = set[i % set.length];
+    b.style.left = x + 'px'; b.style.top = y + 'px';
+    const a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 180;
+    b.style.setProperty('--x', Math.cos(a) * d + 'px');
+    b.style.setProperty('--y', Math.sin(a) * d - 80 + 'px');
+    b.style.setProperty('--r', (Math.random() * 120 - 60) + 'deg');
+    document.body.appendChild(b);
+    setTimeout(() => b.remove(), 1700);
+  }
+}
+const center = () => burst(innerWidth / 2, innerHeight / 2, 40);
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2600); }
+
+// ---------- the runaway "No" button ----------
+const yes = $('yes'), no = $('no');
+let noCount = 0;
+function dodge(e) {
+  e.preventDefault();
+  if (noCount >= CONFIG.noTexts.length) {
+    no.style.display = 'none';
+    $('plea').textContent = "Looks like Yes is the only option now 😌";
+    return;
+  }
+  no.textContent = CONFIG.noTexts[noCount++];
+  yes.style.transform = `scale(${Math.min(1 + noCount * .14, 2)})`;
+  $('plea').textContent = ['', '🥺', '🥺🥺', '😢', '😭', '💔', '😭😭', '🙏'][Math.min(noCount, 7)];
+  $('bear2').innerHTML = cream('sad');
+  $('bear2').className = 'bear sad';
+  setTimeout(() => $('bear2').className = 'bear bob', 500);
+
+  // move somewhere random that doesn't cover the Yes button
+  const w = no.offsetWidth, h = no.offsetHeight, yr = yes.getBoundingClientRect();
+  let x, y, tries = 0;
+  do {
+    x = 10 + Math.random() * (innerWidth - w - 20);
+    y = 70 + Math.random() * (innerHeight - h - 140);
+  } while (tries++ < 20 && x < yr.right + 10 && x + w > yr.left - 10 && y < yr.bottom + 10 && y + h > yr.top - 10);
+  no.style.position = 'fixed';
+  no.style.left = x + 'px'; no.style.top = y + 'px';
+}
+no.addEventListener('click', dodge);
+no.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') dodge(e); });
+yes.addEventListener('click', () => {
+  no.style.display = 'none';
+  center();
+  if (navigator.vibrate) navigator.vibrate([50, 40, 50]);
+  go('s3');
+  setTimeout(center, 350);
+});
+
+// ---------- choices ----------
+function chips(boxId, items, render, onPick) {
+  const box = $(boxId);
+  items.forEach(item => {
+    const c = document.createElement('div');
+    c.className = 'choice';
+    c.innerHTML = render(item);
+    c.onclick = e => {
+      box.querySelectorAll('.choice').forEach(x => x.classList.remove('on'));
+      c.classList.add('on');
+      burst(e.clientX, e.clientY, 8);
+      onPick(item);
+    };
+    box.appendChild(c);
+  });
+}
+chips('activities', CONFIG.activities, ([e, t]) => `<span class="emo">${e}</span>${t}`,
+      ([e, t]) => { state.what = `${e} ${t}`; $('next4').disabled = false; });
+chips('times', CONFIG.times, ([e, t, h]) => `<span class="emo">${e}</span>${t}<br>${h}`,
+      ([e, t, h]) => { state.time = h; check5(); });
+
+const today = new Date(); today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+$('day').min = today.toISOString().slice(0, 10);
+$('day').addEventListener('change', check5);
+function check5() { $('next5').disabled = !($('day').value && state.time); }
+
+// ---------- final ticket ----------
+let summary = '';
+function finish() {
+  const when = new Date($('day').value + 'T00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  $('tWhat').textContent = state.what;
+  $('tWhen').textContent = when;
+  $('tTime').textContent = state.time;
+  summary = `It's a date! 💕\n${state.what}\n${when}, ${state.time}\n— ${CONFIG.herName}`;
+  go('s6');
+  center(); setTimeout(center, 500);
+}
+$('send').onclick = async () => {
+  try {
+    if (navigator.share) { await navigator.share({ text: summary }); return; }
+  } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(summary); toast(`Copied! Paste it to ${CONFIG.fromName} 💌`); }
+  catch (e) { toast('Take a screenshot and send it to me 📸'); }
+};
+</script>
+</body>
+</html>
