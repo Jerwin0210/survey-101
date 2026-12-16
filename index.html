@@ -64,6 +64,7 @@
   /* choices */
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .choice { background: #fff; border: 2px solid #ffd0dc; border-radius: 18px; padding: 14px 8px; font-size: .95rem; font-weight: 500; color: #8a3a50; cursor: pointer; transition: transform .2s, border-color .2s, background .2s; }
+  .grid .choice:last-child:nth-child(odd) { grid-column: span 2; }   /* odd count: last option fills the row */
   .choice .emo { display: block; font-size: 2rem; margin-bottom: 4px; }
   .choice.on { border-color: #ff5c8a; background: #fff0f4; transform: scale(1.04); box-shadow: 0 4px 14px rgba(255, 92, 138, .3); }
   .times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
@@ -178,6 +179,7 @@ const CONFIG = {
     ["☕", "Coffee & dessert"],
     ["🌅", "Sunset walk"],
     ["🎳", "Arcade & games"],
+    ["🎤", "Karaoke night"],
     ["🍦", "You choose, I'll follow 😊"],
   ],
   times: [
