@@ -88,6 +88,7 @@
   @keyframes burst { to { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(.5); opacity: 0; } }
   .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #6b2d3c; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: .95rem; z-index: 30; opacity: 0; transition: opacity .3s; pointer-events: none; }
   .toast.show { opacity: 1; }
+  #musicBtn { position: fixed; bottom: 16px; right: 16px; z-index: 25; width: 46px; height: 46px; padding: 0; font-size: 1.2rem; background: rgba(255,255,255,.85); box-shadow: 0 4px 12px rgba(214,90,120,.25); display: none; }
 </style>
 </head>
 <body>
@@ -100,7 +101,7 @@
     <h1 id="hello"></h1>
     <p class="note">I know work has been really tiring lately, and you've been carrying so much. You deserve a break, some fun, and someone to take care of you for a day. 🤍</p>
     <p>So I have something really important to ask you…</p>
-    <button class="primary" onclick="go('s2')">What is it? 👀</button>
+    <button class="primary" onclick="startMusic(); go('s2')">What is it? 👀</button>
   </div>
 </section>
 
@@ -169,12 +170,14 @@
 </section>
 
 <div class="toast" id="toast"></div>
+<button id="musicBtn" aria-label="Toggle music">🔊</button>
 
 <script>
 /* ======================= PERSONALIZE HERE ======================= */
 const CONFIG = {
   herName: "Vonna",
   fromName: "Erwin",
+  song: "lover.mp3",           // song file in the same folder as this page
   activities: [
     ["🍝", "Dinner date"],
     ["🎬", "Movie night"],
@@ -263,6 +266,19 @@ for (let i = 0; i < 16; i++) {
   s.style.animationDelay = -Math.random() * 15 + 's';
   $('bg').appendChild(s);
 }
+
+// ---------- music (starts on the first tap; phones block autoplay) ----------
+const song = new Audio(CONFIG.song);
+song.loop = true; song.volume = .7; song.preload = 'auto';
+const musicBtn = $('musicBtn');
+function startMusic() {
+  if (!song.paused) return;
+  song.play().then(() => { musicBtn.style.display = 'block'; }).catch(() => {});
+}
+musicBtn.onclick = () => {
+  if (song.paused) { song.play(); musicBtn.textContent = '🔊'; }
+  else { song.pause(); musicBtn.textContent = '🔇'; }
+};
 
 // ---------- helpers ----------
 function go(id) {
